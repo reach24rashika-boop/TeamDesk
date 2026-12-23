@@ -12,7 +12,8 @@ COPY . .
 ENV NODE_ENV=production \
     DATABASE_URL=postgresql://build:build@127.0.0.1:5432/build \
     BETTER_AUTH_SECRET=build-only-placeholder-secret-not-used-at-runtime \
-    BETTER_AUTH_URL=https://teamdesk.invalid
+    BETTER_AUTH_URL=https://teamdesk.invalid \
+    DEMO_MODE=true
 RUN npm run build
 
 FROM node:22-alpine AS runner
