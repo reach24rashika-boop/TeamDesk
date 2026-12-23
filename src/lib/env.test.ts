@@ -8,6 +8,7 @@ const original = {
   RESEND_API_KEY: process.env.RESEND_API_KEY,
   EMAIL_FROM: process.env.EMAIL_FROM,
   NODE_ENV: process.env.NODE_ENV,
+  DEMO_MODE: process.env.DEMO_MODE,
 };
 
 afterEach(() => {
@@ -34,7 +35,7 @@ describe("server environment validation", () => {
     expect(() => getServerEnv()).toThrow(/at least 32 characters/);
   });
 
-  it("requires both email settings together and requires them in production", () => {
+  it("requires both email settings together and requires them in production outside demo mode", () => {
     process.env.DATABASE_URL = "postgresql://user:pass@localhost:5432/teamdesk";
     process.env.BETTER_AUTH_URL = "http://localhost:3000";
     process.env.BETTER_AUTH_SECRET = "a-secure-local-placeholder-secret-long-enough";
@@ -44,5 +45,7 @@ describe("server environment validation", () => {
     delete process.env.RESEND_API_KEY;
     (process.env as Record<string, string | undefined>).NODE_ENV = "production";
     expect(() => getServerEnv()).toThrow(/Production requires RESEND_API_KEY/);
+    process.env.DEMO_MODE = "true";
+    expect(getServerEnv().DEMO_MODE).toBe("true");
   });
 });

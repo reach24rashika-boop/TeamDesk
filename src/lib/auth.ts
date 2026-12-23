@@ -9,6 +9,7 @@ import { sendEmail } from "./email";
 
 const env = getServerEnv();
 const isProduction = process.env.NODE_ENV === "production";
+const demoMode = env.DEMO_MODE === "true";
 
 export const auth = betterAuth({
   appName: "TeamDesk",
@@ -19,11 +20,11 @@ export const auth = betterAuth({
     enabled: true,
     minPasswordLength: 12,
     maxPasswordLength: 128,
-    requireEmailVerification: isProduction,
+    requireEmailVerification: isProduction && !demoMode,
   },
   emailVerification: {
-    sendOnSignUp: isProduction,
-    sendOnSignIn: isProduction,
+    sendOnSignUp: isProduction && !demoMode,
+    sendOnSignIn: isProduction && !demoMode,
     autoSignInAfterVerification: true,
     sendVerificationEmail: async ({ user, url }) => sendEmail({ to: user.email, subject: "Verify your TeamDesk email", text: `Verify your TeamDesk email by opening this link: ${url}` }),
   },
@@ -44,7 +45,7 @@ export const auth = betterAuth({
       organizationLimit: 5,
       invitationExpiresIn: 60 * 60 * 48,
       invitationLimit: 20,
-      requireEmailVerificationOnInvitation: isProduction,
+      requireEmailVerificationOnInvitation: isProduction && !demoMode,
       sendInvitationEmail: async ({ id, email, organization, inviter }) => {
         const inviteUrl = new URL(`/invitations/${encodeURIComponent(id)}`, env.BETTER_AUTH_URL).toString();
         await sendEmail({ to: email, subject: `Join ${organization.name} on TeamDesk`, text: `${inviter.user.name} invited you to ${organization.name} as a TeamDesk team member. Sign in or create an account with ${email}, then open this link to accept: ${inviteUrl}` });
